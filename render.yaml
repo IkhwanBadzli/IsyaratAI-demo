@@ -4,7 +4,6 @@ services:
     name: isyaratai-demo
     runtime: docker
     plan: free
-    region: singapore   # closest Render region to Malaysia (D088)
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
     autoDeploy: true
