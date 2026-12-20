@@ -1,0 +1,98 @@
+{
+ "label_map_id": "isyaratai_temporal_v0.2_labels",
+ "source": "BIM-SIGN Pose v1 metadata/gloss_vocabulary.csv, DOI 10.5281/zenodo.21631884",
+ "attribution": "Nurul Japar and Muhammad Tasnimsyamim Abdul Raki, Universiti Malaya (2026)",
+ "license": "CC BY-NC 4.0 (non-commercial research)",
+ "mapping_source": "BIM-SIGN Pose publisher vocabulary (gloss_malay, english_gloss)",
+ "note": "Publisher wording. Not reviewed by a BIM reviewer for IsyaratAI.",
+ "labels": [
+  {
+   "class_index": 0,
+   "sign_id": "bimsign_ambil",
+   "label_source": "ambil",
+   "label_ms": "ambil",
+   "label_en": "take",
+   "publisher_gloss_id": 5,
+   "semantic_category": "verb",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  },
+  {
+   "class_index": 1,
+   "sign_id": "bimsign_baca",
+   "label_source": "baca",
+   "label_ms": "baca",
+   "label_en": "read",
+   "publisher_gloss_id": 15,
+   "semantic_category": "verb",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  },
+  {
+   "class_index": 2,
+   "sign_id": "bimsign_berjalan",
+   "label_source": "berjalan",
+   "label_ms": "berjalan",
+   "label_en": "walk",
+   "publisher_gloss_id": 27,
+   "semantic_category": "verb",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  },
+  {
+   "class_index": 3,
+   "sign_id": "bimsign_berlari",
+   "label_source": "berlari",
+   "label_ms": "berlari",
+   "label_en": "run",
+   "publisher_gloss_id": 28,
+   "semantic_category": "verb",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  },
+  {
+   "class_index": 4,
+   "sign_id": "bimsign_hujan",
+   "label_source": "hujan",
+   "label_ms": "hujan",
+   "label_en": "rain",
+   "publisher_gloss_id": 49,
+   "semantic_category": "weather",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  },
+  {
+   "class_index": 5,
+   "sign_id": "bimsign_makan",
+   "label_source": "makan",
+   "label_ms": "makan",
+   "label_en": "eat",
+   "publisher_gloss_id": 68,
+   "semantic_category": "verb",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  },
+  {
+   "class_index": 6,
+   "sign_id": "bimsign_minum",
+   "label_source": "minum",
+   "label_ms": "minum",
+   "label_en": "drink",
+   "publisher_gloss_id": 76,
+   "semantic_category": "verb",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  },
+  {
+   "class_index": 7,
+   "sign_id": "bimsign_terima_kasih",
+   "label_source": "terima_kasih",
+   "label_ms": "terima kasih",
+   "label_en": "thank you",
+   "publisher_gloss_id": 112,
+   "semantic_category": "greeting",
+   "publisher_translation_confidence": "high",
+   "linguistic_review_status": "unreviewed"
+  }
+ ]
+}

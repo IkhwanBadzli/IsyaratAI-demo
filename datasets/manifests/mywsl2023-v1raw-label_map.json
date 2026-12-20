@@ -1,0 +1,67 @@
+{
+  "dataset_id": "mywsl2023",
+  "dataset_version": "v1raw",
+  "note": "RAW variant of mywsl2023 v1 (1920x1080 originals, EXIF stripped). Same labels/sign_ids as mywsl2023-v1-label_map.json. Source labels are the actual folder names in 'MyWSL2023 CROP DATA.zip'. english_label is the paper/Mendeley wording. sign_id and gloss_ms are IsyaratAI proposals; NOT verified by a BIM reviewer (D022).",
+  "labels": {
+    "air": {
+      "sign_id": "bim_air",
+      "gloss_ms": "AIR",
+      "english_label": "water",
+      "review_status": "unreviewed"
+    },
+    "demam": {
+      "sign_id": "bim_demam",
+      "gloss_ms": "DEMAM",
+      "english_label": "fever",
+      "review_status": "unreviewed"
+    },
+    "dengar": {
+      "sign_id": "bim_dengar",
+      "gloss_ms": "DENGAR",
+      "english_label": "hear",
+      "review_status": "unreviewed"
+    },
+    "makan": {
+      "sign_id": "bim_makan",
+      "gloss_ms": "MAKAN",
+      "english_label": "eat",
+      "review_status": "unreviewed"
+    },
+    "minum": {
+      "sign_id": "bim_minum",
+      "gloss_ms": "MINUM",
+      "english_label": "drink",
+      "review_status": "unreviewed"
+    },
+    "salah": {
+      "sign_id": "bim_salah",
+      "gloss_ms": "SALAH",
+      "english_label": "wrong",
+      "review_status": "unreviewed"
+    },
+    "saya": {
+      "sign_id": "bim_saya",
+      "gloss_ms": "SAYA",
+      "english_label": "I",
+      "review_status": "unreviewed"
+    },
+    "senyap": {
+      "sign_id": "bim_senyap",
+      "gloss_ms": "SENYAP",
+      "english_label": "silent (paper also says 'quiet')",
+      "review_status": "unreviewed"
+    },
+    "tidur": {
+      "sign_id": "bim_tidur",
+      "gloss_ms": "TIDUR",
+      "english_label": "sleep",
+      "review_status": "unreviewed"
+    },
+    "waktu": {
+      "sign_id": "bim_waktu",
+      "gloss_ms": "WAKTU",
+      "english_label": "time",
+      "review_status": "unreviewed"
+    }
+  }
+}

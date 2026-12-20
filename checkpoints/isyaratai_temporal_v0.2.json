@@ -1,0 +1,51 @@
+{
+  "classes": [
+    "ambil",
+    "baca",
+    "berjalan",
+    "berlari",
+    "hujan",
+    "makan",
+    "minum",
+    "terima_kasih"
+  ],
+  "dropout": 0.2,
+  "encoder_sha256": "3d26652125ade8e8ca124908a6d184307f342801cd0ef751dbc6799249ddec4c",
+  "epoch": 16,
+  "features": "bim258-relative-153-v1",
+  "hidden": 64,
+  "kind": "gru",
+  "license": "BIM-SIGN Pose 10.5281/zenodo.21631884 CC BY-NC 4.0 signer-unverified",
+  "lock": "c31d433763ba38bf1ce43113c18879bd569a39890324652935ba8d9f62346c72",
+  "masks": "missing inverse of usable bits on real rows, separate boolean right padding",
+  "model_sha256": "d525a528576158844d4fb01afb0f5e31d04d9bcc99b058a6c1fc9ff8e90c5ff8",
+  "plan": {
+    "batch_size": 32,
+    "clip_norm": 1.0,
+    "epochs": 40,
+    "loss": "cross_entropy",
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "patience": 7,
+    "precision": "fp32",
+    "seeds": [
+      42,
+      17,
+      73
+    ],
+    "selection": "val_macro_f1",
+    "weight_decay": 0.0001,
+    "workers": 0
+  },
+  "projection": 64,
+  "sampling": "10+ rows, max 128 rounded linspace endpoints included, ordinal only",
+  "schema": [
+    "0:21 nose,11..16 body-relative XY and visibility",
+    "21:84 left and 84:147 right wrist body XY zero Z then wrist-relative XYZ/MCP9 scale",
+    "147:150 pose left right usable",
+    "150:153 interpolated (always zero)"
+  ],
+  "seed": 42,
+  "sha256": "cbfd43be8308c49370593745a152c97656fce08767489dc4ba448b79d7d09902",
+  "width": 153
+}

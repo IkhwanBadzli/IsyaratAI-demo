@@ -1,0 +1,8 @@
+# Same pins as requirements/base.txt (torch CPU installed separately in the Dockerfile).
+mediapipe==1.5.0
+opencv-contrib-python==5.1.0.95
+numpy==2.4.6
+PyYAML==6.0.5
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic==2.14.4

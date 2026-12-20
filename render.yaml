@@ -1,0 +1,12 @@
+# Render Blueprint for the public demo (D087). Free plan: 512 MB RAM, 0.1 CPU, sleeps after 15 idle minutes.
+services:
+  - type: web
+    name: isyaratai-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: ISYARATAI_MAX_INFLIGHT
+        value: "2"

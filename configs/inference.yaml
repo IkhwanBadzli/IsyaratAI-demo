@@ -1,0 +1,42 @@
+# IsyaratAI P3 local inference configuration. Local only; experimental; signer-unverified.
+primary_model:
+  model_id: isyaratai_lm_v0.1
+  checkpoint: checkpoints/isyaratai_lm_v0.1.pt
+  sha256: ac6b9356bc6e6ca3b9e1a7b5d6edf2fe5a9d285d545186989e14ecb8cff5d994
+  model_class: LandmarkMLP
+  n_params: 226058
+  feature_version: lm-bodyrel-v1
+  landmark_version: mp-pose-hands-full-v2
+  calibration: configs/calibration/isyaratai_lm_v0.1.json   # thresholds fitted on VALIDATION only
+  calibration_sha256: 81de6c90f987169716112cc9c6bcd0f6956e0fa3be01376693cd64b4cd2ab82c
+  device: cpu            # cpu | cuda | auto ; MediaPipe always runs on CPU
+
+research_baselines:      # listed for /models only; not used for recognition
+  - model_id: isyaratai_v0.1
+    checkpoint: checkpoints/isyaratai_v0.1.pt
+    sha256: 932ada3e8b9b2bfb973ddd27f048368f43966074e1f7e1a9dda07485dda09c79
+    model_class: SmallSignCNN
+    note: "P2 CNN research baseline; strongly background-dependent; not served"
+
+supporting_models:       # pretrained landmark detectors (labelled), same files as training
+  pose:
+    path: models/mediapipe/pose_landmarker_full.task
+    sha256: 4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad
+  hand:
+    path: models/mediapipe/hand_landmarker.task
+    sha256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+
+label_map: datasets/manifests/mywsl2023-v1raw-label_map.json
+label_map_sha256: 0f6e2fefa133d7b8d0e20c69e51678b4d16f5e476546c51ffe90e78b789dd6f1
+
+input_limits:
+  max_bytes: 8000000
+  content_types: [image/jpeg, image/png]
+  min_side_px: 240
+  max_side_px: 4096
+  max_pixels: 16000000
+
+server:
+  host: 127.0.0.1        # loopback only (handbook §10)
+  port: 8000
+  cors_origins: ["http://localhost:5173", "http://127.0.0.1:5173"]

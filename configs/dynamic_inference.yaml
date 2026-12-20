@@ -1,0 +1,37 @@
+# P5.3 dynamic (isolated clip) inference. Separate from configs/inference.yaml; the static path is unchanged.
+dynamic_model:
+  model_id: isyaratai_temporal_v0.2
+  checkpoint: checkpoints/isyaratai_temporal_v0.2.pt
+  sha256: cbfd43be8308c49370593745a152c97656fce08767489dc4ba448b79d7d09902
+  metadata: checkpoints/isyaratai_temporal_v0.2.json
+  metadata_sha256: 398fde18f8d6cc3b87384abb1e7aec61bb40d1d1e163b8cde8ed4b48cc4960e6
+  kind: gru
+  n_params: 35336
+  feature_version: bim258-relative-153-v1
+  encoder_sha256: 3d26652125ade8e8ca124908a6d184307f342801cd0ef751dbc6799249ddec4c
+  model_code_sha256: d525a528576158844d4fb01afb0f5e31d04d9bcc99b058a6c1fc9ff8e90c5ff8
+  split_lock: c31d433763ba38bf1ce43113c18879bd569a39890324652935ba8d9f62346c72
+  labels: configs/labels/isyaratai_temporal_v0.2_labels.json
+  labels_sha256: 102fd9c657b630f866ca5521c2cab55b5ad243fbede5571c69bce6da6a7b76f5
+  calibration: configs/calibration/isyaratai_temporal_v0.2.json   # train gates + val/negative thresholds, no test
+  calibration_sha256: 117a871b8963190daf06e7ca3acd70aa5ab25149133bc50b08498c2c2c711510
+
+supporting_models:        # same MediaPipe assets as the static path (pretrained supporting components)
+  pose:
+    path: models/mediapipe/pose_landmarker_full.task
+    sha256: 4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad
+  hand:
+    path: models/mediapipe/hand_landmarker.task
+    sha256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+
+input_limits:
+  max_bytes: 8000000              # per frame image
+  content_types: [image/jpeg, image/png]
+  min_side_px: 240
+  max_side_px: 4096
+  max_pixels: 16000000
+  min_rows: 10                    # encoder SHORT rule (P5.2 QC)
+  max_rows: 512                   # per clip request; the encoder keeps at most 128 ordinal rows
+  max_json_bytes: 4000000
+  max_abs_coordinate: 10.0        # image-normalised; BIM-SIGN pose values reach ~3.3
+  max_capture_ms: 8000            # client-side manual capture cap (Translate page)
