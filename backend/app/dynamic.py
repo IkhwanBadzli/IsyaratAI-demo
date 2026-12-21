@@ -4,6 +4,7 @@
   GET  /api/v1/dynamic/model       model, labels, calibration, startup checks
   POST /api/v1/dynamic/landmarks   one raw JPEG/PNG frame -> one bim258 landmark row (nothing stored)
   POST /api/v1/dynamic/recognize   JSON {"rows": [[258 floats], ...], "timestamps_ms": [...] | null}
+  POST /api/v1/dynamic/recognize/detections  P5.4: JSON {"frames": [browser MediaPipe detections], "timestamps_ms", "source"}
 
 The browser keeps the rows of one manual capture in memory, posts them once, then discards them.
 """
@@ -98,5 +99,36 @@ async def recognize(request: Request, top_k: int = Query(3, ge=1, le=5)):
         return _error(422, "INVALID_SEQUENCE", "expected an object with 'rows' and optional 'timestamps_ms'")
     try:
         return await run_in_threadpool(s.recognize_rows, body["rows"], body.get("timestamps_ms"), top_k)
+    except InputError as e:
+        return _error(e.http_status, e.code, str(e))
+
+
+async def read_json(request: Request, limit: int):
+    """Shared bounded JSON reader for the P5.4 landmark routes."""
+    ctype = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    if ctype != "application/json":
+        return _error(415, "UNSUPPORTED_MEDIA_TYPE", "content type must be application/json")
+    data = await _read(request, limit)
+    if isinstance(data, JSONResponse):
+        return data
+    try:
+        return json.loads(data)
+    except (ValueError, UnicodeDecodeError):
+        return _error(422, "BAD_JSON", "body is not valid JSON")
+    finally:
+        del data
+
+
+@router.post("/recognize/detections")
+async def recognize_detections(request: Request, top_k: int = Query(3, ge=1, le=5)):
+    """P5.4: per-frame landmarks from browser MediaPipe; frames never leave the device in this mode."""
+    s = _svc(request)
+    if s is None or not s.ready:
+        return JSONResponse(status_code=503, content=unavailable(s.errors if s else ["not initialised"]))
+    body = await read_json(request, s.limits["max_json_bytes"])
+    if isinstance(body, JSONResponse):
+        return body
+    try:
+        return await run_in_threadpool(s.recognize_detections, body, top_k)
     except InputError as e:
         return _error(e.http_status, e.code, str(e))

@@ -1,0 +1,10 @@
+{
+ "tasks_vision_version": "1.5.0",
+ "licence": "Apache-2.0",
+ "files": {
+  "wasm/vision_wasm_module_internal.js": "359a23ccd39f2f4184bc5938d5788c859eff7f0760c36dc29b5facc3522210c8",
+  "wasm/vision_wasm_module_internal.wasm": "9551169cf8ba633aef26ce709ec4fc9084540b119706440f66ce8f967418cf1a",
+  "pose_landmarker_full.task": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "hand_landmarker.task": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+ }
+}

@@ -111,10 +111,20 @@ class Calibration:
 
 
 # ---------------------------------------------------------------------------------------- metrics
-def quality_metrics(rgb: np.ndarray, det: dict) -> dict:
+def image_luma(rgb: np.ndarray) -> float:
     h, w = rgb.shape[:2]
     small = cv2.resize(rgb, (160, max(1, int(160 * h / w))), interpolation=cv2.INTER_AREA)
-    luma = float(cv2.cvtColor(small, cv2.COLOR_RGB2GRAY).mean())
+    return float(cv2.cvtColor(small, cv2.COLOR_RGB2GRAY).mean())
+
+
+def quality_metrics(rgb: np.ndarray, det: dict) -> dict:
+    h, w = rgb.shape[:2]
+    return landmark_quality(det, (h, w), image_luma(rgb))
+
+
+def landmark_quality(det: dict, frame_hw: tuple[int, int], luma: float) -> dict:
+    """Quality measurements from landmarks plus a mean luma (server-computed, or browser-computed in P5.4)."""
+    h, w = frame_hw
     outside = []
     for hl in det["hands"]:
         p = np.asarray(hl)[:, :2]

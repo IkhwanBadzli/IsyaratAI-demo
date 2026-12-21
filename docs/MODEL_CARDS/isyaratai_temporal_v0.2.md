@@ -30,3 +30,14 @@ Eksperimen lokal untuk klasifikasi satu klip BIM terpencil. Penanda tidak disahk
 
   Klip dicerminkan (simulasi): 65 betul dan 2 salah dengan polisi (14 salah tanpa polisi). Kamera tempatan mencapai ~11 baris/s. Kadar sumber tidak diketahui.
 - **Belum disahkan:** isyarat luar kosa kata sebenar, keadaan rehat sebenar, webcam fizikal, penanda baharu dan segmentasi automatik. Klip campuran sering diterima. Isyarat statik yang ditahan sebenar berbeza daripada klip beku sintetik.
+
+## Open-set evaluation (P5.5, 2026-12-21)
+Under the active policy the model accepts 67.1% of held-out out-of-vocabulary BIM-SIGN clips (8 glosses, 234 clips), 75% of mixed OOV-plus-sign sequences and 81% of synthetic random movement. Val coverage is 95.8%. A "recognized" result for a sign outside the 8 classes is therefore not reliable. See docs/reports/P5_5_OPEN_SET.md.
+
+## P5.6 development replay (2026-12-21)
+
+Unchanged weights, encoder, calibration and serving policy. On 96 previously calibrated validation clips, coverage was 92/96, selective error 0/92 and rejection-aware known macro-F1 0.97725. Historical OOV negatives have already been examined. See [feasibility and exposure record](../reports/P5_6_FEASIBILITY.md). No v0.3 checkpoint exists from this work.
+
+## P5.6.2 paired comparison (2026-12-21)
+
+Unchanged and still active. On the 192 new calibration negatives v0.2 accepted 132 (68.75%), and 98 of these were read as berlari or terima_kasih. No v0.3 candidate qualified to replace it. See [training report](../reports/P5_6_2_TRAINING.md).

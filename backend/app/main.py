@@ -110,6 +110,23 @@ def create_app(recognizer: LandmarkRecognizer | None = None, config_path: str = 
             buf.clear()                                          # nothing retained
         return result
 
+    @app.post(f"/api/{API_VERSION}/recognize/landmarks", responses={413: {"model": ErrorResponse}, 415: {"model": ErrorResponse},
+                                                                     422: {"model": ErrorResponse}})
+    async def recognize_landmarks(request: Request, top_k: int = Query(3, ge=1, le=5)):
+        """P5.4: one browser MediaPipe detection (JSON). Same features, policy and response as /recognize/image."""
+        from backend.app.dynamic import read_json
+        s = svc(request)
+        if s is None or not s.ready:
+            from ai.recognition.policy import unavailable
+            return JSONResponse(status_code=503, content=unavailable(s.errors if s else ["not initialised"]))
+        body = await read_json(request, 262_144)
+        if isinstance(body, JSONResponse):
+            return body
+        try:
+            return await run_in_threadpool(s.recognize_detection, body, top_k)
+        except InputError as e:
+            return _error(e.http_status, e.code, str(e))
+
     from backend.app.dynamic import router as dynamic_router
     app.include_router(dynamic_router)
     return app

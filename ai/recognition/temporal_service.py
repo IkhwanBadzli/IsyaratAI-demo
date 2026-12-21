@@ -228,6 +228,27 @@ class TemporalRecognizer:
                 "timing_ms": {"decode": round((t1 - t0) * 1000, 2), "landmarks": round((t2 - t1) * 1000, 2),
                               "total": round((time.perf_counter() - t0) * 1000, 2)}}
 
+    def recognize_detections(self, body, top_k: int = 3) -> dict:
+        """P5.4: {"frames": [detection, ...], "timestamps_ms": [...], "source": str} from browser MediaPipe.
+
+        Each frame is converted by the same `from_detection` used for server-side frames, then follows
+        the unchanged `recognize_rows` path (same quality gates, including the capture-gap rule)."""
+        from ai.recognition import detection_input as di
+        if not self.ready:
+            return tp.unavailable(self.errors)
+        if not isinstance(body, dict) or set(body) != {"frames", "timestamps_ms", "source"}:
+            raise InputError("INVALID_SEQUENCE", "expected 'frames', 'timestamps_ms' and 'source'")
+        source = di.parse_source(body["source"])
+        frames = body["frames"]
+        if not isinstance(frames, list) or not frames:
+            raise InputError("INVALID_SEQUENCE", "frames must be a non-empty list")
+        if len(frames) > self.limits["max_rows"]:
+            raise InputError("SEQUENCE_TOO_LONG", f"at most {self.limits['max_rows']} frames", 413)
+        rows = [tf.from_detection(di.parse_detection(f, self.limits, world=False)).tolist() for f in frames]
+        res = self.recognize_rows(rows, body["timestamps_ms"], top_k)
+        res["input"] = {"mode": "browser_landmarks", "landmark_source": source, "pixels_received": False}
+        return res
+
     # ---------------------------------------------------------------- sequence recognition
     def parse_rows(self, rows, timestamps_ms=None) -> tuple[np.ndarray, np.ndarray | None]:
         lim = self.limits

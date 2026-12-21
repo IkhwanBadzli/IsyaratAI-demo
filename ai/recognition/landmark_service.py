@@ -237,8 +237,10 @@ class LandmarkRecognizer:
         return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
 
     # ------------------------------------------------------------------ analysis
-    def analyse(self, rgb: np.ndarray, det: dict | None = None) -> Analysis:
-        """Landmarks -> quality measurements -> features -> logits. No decision is taken here."""
+    def analyse(self, rgb: np.ndarray | None, det: dict | None = None, luma: float | None = None) -> Analysis:
+        """Landmarks -> quality measurements -> features -> logits. No decision is taken here.
+
+        rgb=None (P5.4 browser landmarks): `det` and the browser's `luma` are required instead of pixels."""
         from training.extract_landmarks import detect_full
         t = {}
         t0 = time.perf_counter()
@@ -246,10 +248,10 @@ class LandmarkRecognizer:
             with self.lock:                            # MediaPipe landmarkers are not thread-safe
                 det = detect_full(rgb)
         t["landmarks"] = (time.perf_counter() - t0) * 1000
-        h, w = rgb.shape[:2]
+        h, w = rgb.shape[:2] if rgb is not None else det["frame_hw"]
         a = Analysis(frame_hw=(h, w), pose_detected=det["pose"] is not None, pose_stage=det["pose_stage"],
                      n_hands=len(det["hands"]), handedness=[list(x) for x in det["handedness"]])
-        a.quality = pol.quality_metrics(rgb, det)
+        a.quality = pol.quality_metrics(rgb, det) if rgb is not None else pol.landmark_quality(det, (h, w), luma)
         if a.pose_detected:
             t1 = time.perf_counter()
             hands = {"img": det["hands"], "world": det["hands_world"], "handedness": det["handedness"]}
@@ -278,7 +280,24 @@ class LandmarkRecognizer:
         if not self.ready:
             return pol.unavailable(self.errors)
         t0 = time.perf_counter()
-        a = self.analyse(rgb)
+        return self._recognize(self.analyse(rgb), t0, top_k)
+
+    def recognize_detection(self, body, top_k: int = 3) -> dict:
+        """P5.4: {"detection": {...detect_full fields...}, "luma_mean": float, "source": str} from the browser."""
+        from ai.recognition import detection_input as di
+        if not self.ready:
+            return pol.unavailable(self.errors)
+        t0 = time.perf_counter()
+        if not isinstance(body, dict) or set(body) != {"detection", "luma_mean", "source"}:
+            raise InputError("INVALID_DETECTION", "expected 'detection', 'luma_mean' and 'source'")
+        source = di.parse_source(body["source"])
+        det = di.parse_detection(body["detection"], self.limits, world=True)
+        res = self._recognize(self.analyse(None, det, di.parse_luma(body["luma_mean"])), t0, top_k)
+        res["input"] = {"mode": "browser_landmarks", "landmark_source": source, "luma_source": "browser",
+                        "pixels_received": False}
+        return res
+
+    def _recognize(self, a: Analysis, t0: float, top_k: int) -> dict:
         res = pol.decide(a, self.calibration, top_k=top_k)
         res["prediction"] = self._label(res["prediction"])
         res["candidates"] = [self._label(c) for c in res["candidates"]]

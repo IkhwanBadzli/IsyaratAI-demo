@@ -1,0 +1,23 @@
+// Interface text in Malay and English.
+export const TEXT={
+  ms:{title:'Lihat isyarat 3D',intro:'Pratonton tempatan dengan avatar Aru. Isyarat bertanda draf belum disahkan, jadi jangan jadikannya bahan pembelajaran BIM.',
+    language:'Bahasa',choose:'Pilih isyarat',player:'Pemain isyarat',timeline:'Garis masa',speed:'Kelajuan',camera:'Sudut kamera',
+    play:'Main',pause:'Jeda',replay:'Main semula',front:'Depan',quarter:'Tiga suku',side:'Sisi',zoomIn:'Besarkan',zoomOut:'Kecilkan',
+    hands:'Dekatkan tangan',skeleton:'Rangka',full:'Skrin penuh',exitFull:'Keluar skrin penuh',steps:'Langkah gerakan',
+    help:'Seret untuk memutar avatar. Tatal atau cubit untuk zum. Papan kekunci: ruang untuk main atau jeda; pada avatar, anak panah untuk memutar.',
+    reference:'Buka rujukan di BIM Sign Bank (tab baharu)',suggest:v=>`Tukar ke sudut ${v.toLowerCase()}`,loading:'Memuatkan avatar…',
+    failed:'Animasi tidak dapat dimuatkan.',retry:'Cuba lagi',noWebgl:'Pelayar ini tidak menyokong paparan 3D (WebGL).',empty:'Tiada animasi dalam pakej ini.',
+    avatar:label=>`Avatar 3D menunjukkan "${label}"`,
+    status:{unreviewed:'Draf: belum disemak oleh penilai BIM',changes_requested:'Draf: penilai BIM meminta perubahan',approved:'Disemak oleh penilai BIM',technical:'Demo teknikal, bukan isyarat BIM'},
+    badge:{unreviewed:'DRAF',changes_requested:'DRAF',technical:'DEMO TEKNIKAL'}},
+  en:{title:'View signs in 3D',intro:'Local preview with the Aru avatar. Signs marked as drafts are not verified, so do not use them to learn BIM.',
+    language:'Language',choose:'Choose a sign',player:'Sign player',timeline:'Timeline',speed:'Speed',camera:'Camera angle',
+    play:'Play',pause:'Pause',replay:'Replay',front:'Front',quarter:'Three-quarter',side:'Side',zoomIn:'Zoom in',zoomOut:'Zoom out',
+    hands:'Hand close-up',skeleton:'Skeleton',full:'Full screen',exitFull:'Exit full screen',steps:'Movement steps',
+    help:'Drag to turn the avatar. Scroll or pinch to zoom. Keyboard: space to play or pause; on the avatar, arrow keys to turn it.',
+    reference:'Open the reference in BIM Sign Bank (new tab)',suggest:v=>`Switch to the ${v.toLowerCase()} view`,loading:'Loading avatar…',
+    failed:'The animation could not be loaded.',retry:'Try again',noWebgl:'This browser does not support 3D display (WebGL).',empty:'This package has no animations.',
+    avatar:label=>`3D avatar showing "${label}"`,
+    status:{unreviewed:'Draft: not reviewed by a BIM reviewer',changes_requested:'Draft: the BIM reviewer asked for changes',approved:'Reviewed by a BIM reviewer',technical:'Technical demo, not a BIM sign'},
+    badge:{unreviewed:'DRAFT',changes_requested:'DRAFT',technical:'TECHNICAL DEMO'}},
+}
