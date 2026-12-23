@@ -12,12 +12,6 @@ const TARGET=[0,0.91,0.05],AREA={width:0.74,height:0.98},FOV=24
 const ZOOM={min:0.35,max:1.8}
 const INSET={size:0.30,fov:16}                            // metres shown in the hand close-up
 
-export async function getJson(url){
-  const r=await fetch(url)
-  if(!r.ok)throw Error(`${r.status} ${url}`)
-  return r.json()
-}
-
 export function createStage(canvas,{onTime=()=>{},onEnd=()=>{},onView=()=>{}}={}){
   const calm=matchMedia('(prefers-reduced-motion: reduce)')
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'})
@@ -146,8 +140,9 @@ export function createStage(canvas,{onTime=()=>{},onEnd=()=>{},onView=()=>{}}={}
   controls.addEventListener('change',invalidate)
   const watcher=new ResizeObserver(resize);watcher.observe(canvas)
 
-  async function loadAvatar(url){
-    const gltf=await new GLTFLoader().loadAsync(url)
+  // `bytes` is the .glb file. The page fetches it, so that the download does not wait for this code.
+  async function loadAvatar(bytes){
+    const gltf=await new GLTFLoader().parseAsync(bytes,'')
     if(disposed)return
     model=gltf.scene
     bones=new Map();rest=new Map();faces=new Map()

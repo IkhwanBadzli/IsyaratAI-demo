@@ -1,5 +1,5 @@
 {
-  "source_commit": "a1acdb4453e8ada26d6d701341c1ccf6a90cd030",
+  "source_commit": "d53eb9e3c828f417bbc599d5f025498bf8f9aa39",
   "static_model": "isyaratai_lm_v0.1",
   "dynamic_model": "isyaratai_temporal_v0.2",
   "verified_animations": [
@@ -16,13 +16,23 @@
   ],
   "draft_animations": [
     "ambil",
+    "apa_khabar",
+    "awak",
+    "belajar",
     "berjalan",
     "berlari",
+    "buku",
     "hujan",
+    "kerja",
+    "maaf",
     "minum",
+    "nama",
     "rumah",
     "sekolah",
+    "selamat_pagi",
     "terima_kasih",
-    "tolong"
+    "tidak",
+    "tolong",
+    "ya"
   ]
 }

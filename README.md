@@ -19,9 +19,9 @@ A bilingual (Bahasa Melayu / English) prototype for learning Bahasa Isyarat Mala
 - Inputs that are unclear, unknown, missing hands or not moving are rejected rather than guessed. **This rejection is weak for signs outside the vocabulary:** in dynamic mode, 157 of 234 real clips (67%) of BIM signs the model does not know were still accepted as one of its 8 signs, as were 81% of synthetic random movements. A "recognised" result does not prove that the sign is one of the 8.
 
 ## Sign animations
-The dictionary shows 19 signs with the 3D avatar Aru. `VERSION.json` names the source commit and lists both groups.
-- **Verified (10):** makan, saya, senyap, dengar, demam, air, salah, tidur, waktu, baca. Two BIM reviewers approved each one. These also appear in lessons.
-- **Drafts (9):** minum, terima kasih, ambil, berjalan, berlari, hujan, tolong, sekolah, rumah. **No BIM reviewer has verified them.** Each one is labelled "DRAF — Belum disahkan oleh penilai BIM" (DRAFT — Not verified by a BIM reviewer). They appear in the dictionary only and never in a lesson or a translation. Do not learn a sign from a draft.
+The dictionary shows 29 signs with the 3D avatar Aru. `VERSION.json` names the source commit and lists both groups.
+- **Verified (10):** air, demam, dengar, makan, salah, saya, senyap, tidur, waktu, baca. Two BIM reviewers approved each one. These also appear in lessons.
+- **Drafts (19):** minum, ambil, berjalan, berlari, hujan, terima kasih, tolong, sekolah, rumah, selamat pagi, apa khabar, maaf, ya, tidak, nama, awak, buku, belajar, kerja. **No BIM reviewer has verified them.** Each one is labelled "DRAF — Belum disahkan oleh penilai BIM" (DRAFT — Not verified by a BIM reviewer). They appear in the dictionary only and never in a lesson or a translation. Do not learn a sign from a draft.
 
 ## Limitations
 - Signer-unverified: no evaluation on new signers, cameras or lighting. Real-world accuracy is unknown and likely lower than the reported figures.
@@ -29,7 +29,7 @@ The dictionary shows 19 signs with the 3D avatar Aru. `VERSION.json` names the s
 - No sentence translation, no automatic sign segmentation and no proficiency scoring.
 
 ## Privacy
-Camera use starts only after you click and accept the notice. By default, MediaPipe detects body and hand landmarks in your browser: camera frames stay on your device, and only the landmark coordinates (numbers, not images) are sent to the demo server for classification. If your browser cannot run the detector, if it fails, or if you choose server mode in Settings, frames are sent to the server, processed in memory, then discarded. The page shows which mode is active. The app stores no images, landmarks or results and writes no access logs. Your browser keeps only your language, preview-mirror and processing preferences. The hosting platform's own terms and logging apply.
+Camera use starts only after you click and accept the notice. By default, MediaPipe detects body and hand landmarks in your browser: camera frames stay on your device, and only the landmark coordinates (numbers, not images) are sent to the demo server for classification. If your browser cannot run the detector, if it fails, or if you choose server mode in Settings, frames are sent to the server, processed in memory, then discarded. The page shows which mode is active. The app stores no images, landmarks or results and writes no access logs. Your browser keeps your settings (language, camera, animation speed and repetition), your learning progress and your bookmarks. They are never sent to the server. The hosting platform's own terms and logging apply.
 
 ## Models, data and licences
 - Classifiers were trained by IsyaratAI from random weights (no pretrained classification weights).

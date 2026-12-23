@@ -8,6 +8,16 @@ const params=new URLSearchParams(location.search),dev=params.has('dev'),embed=pa
 const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}}
 let lang=(params.get('lang')??remember('isyarat.language'))==='en'?'en':'ms',manifest=null,clip=null,stage=null,engine=null,ticket=0,problem=null,view='front',shown={},loop=false
 const cache=new Map(),t=k=>TEXT[lang][k],label=c=>lang==='ms'?c.label_ms:c.label_en,cap=s=>s[0].toUpperCase()+s.slice(1)
+const KEEP=12                                             // clips in memory, so that a long lesson does not fill a phone
+async function get(url,as='json'){const r=await fetch(url);if(!r.ok)throw Error(`${r.status} ${url}`);return r[as]()}
+/** One clip, fetched once. The oldest one is forgotten when there are too many. */
+function clipData(c){
+  if(!cache.has(c.file)){
+    const p=get(base+c.file);p.catch(()=>cache.delete(c.file));cache.set(c.file,p)
+    if(cache.size>KEEP)cache.delete(cache.keys().next().value)
+  }
+  return cache.get(c.file)
+}
 const PLAY='M8 5v14l11-7z',PAUSE='M7 5h4v14H7zM14 5h4v14h-4z'
 
 const phaseAt=time=>clip?.phases.findLast?.(p=>p.t<=time+1e-3)??clip?.phases[0]
@@ -75,15 +85,14 @@ async function select(id){
   $('#marks').replaceChildren(...clip.phases.map(p=>{const i=document.createElement('i');i.style.left=`${p.t/clip.duration*100}%`;return i}))
   translate()
   try{
-    if(!cache.has(next.file))cache.set(next.file,engine.getJson(base+next.file))
-    const data=await cache.get(next.file)
+    const data=await clipData(next)
     if(mine!==ticket)return                               // another sign was chosen while this one was loading
     if(data.rig!==manifest.avatar.rig||data.rig_version!==manifest.avatar.rig_version)throw Error('clip and avatar use different rigs')
     stage.setClip(data,next.hand);problem=null;showMessage()
     if(view)stage.view(view,true)
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.play()
     showPlaying()
-  }catch(e){cache.delete(next.file);if(mine===ticket)fail(e)}
+  }catch(e){if(mine===ticket)fail(e)}
 }
 function fail(e){console.error(e);problem='failed';stage?.pause();showPlaying();showMessage()}
 
@@ -120,10 +129,18 @@ function playPause(){if(stage?.state.clip){stage.state.playing?stage.pause():sta
 
 $('#play').onclick=playPause
 $('#replay').onclick=()=>{if(stage?.state.clip){stage.pause();stage.seek(0);stage.play();showPlaying()}}
-$('#loop').onclick=()=>{loop=!loop;$('#loop').setAttribute('aria-pressed',loop);if(loop&&stage?.state.clip&&stage.state.time>=clip.duration){stage.play();showPlaying()}}
+function setLoop(on){loop=on;$('#loop').setAttribute('aria-pressed',on)}
+$('#loop').onclick=()=>{setLoop(!loop);remember('isyarat.loop',loop?'yes':'no');if(loop&&stage?.state.clip&&stage.state.time>=clip.duration){stage.play();showPlaying()}}
 $('#back').onclick=()=>step(-1);$('#ahead').onclick=()=>step(1)
 $('#time').oninput=e=>{stage?.pause();showPlaying();stage?.seek(+e.target.value)}
-all('[data-speed]').forEach(b=>{b.onclick=()=>{const v=+b.dataset.speed;stage?.set('speed',v);all('[data-speed]').forEach(o=>o.setAttribute('aria-pressed',o===b))};b.setAttribute('aria-pressed',b.dataset.speed==='1')})
+// Speed and repetition are choices of the learner, so they stay for the next sign and the next visit.
+const speeds=all('[data-speed]')
+let speed=1
+function setSpeed(v){speed=v;stage?.set('speed',v);speeds.forEach(o=>o.setAttribute('aria-pressed',+o.dataset.speed===v))}
+speeds.forEach(b=>{b.onclick=()=>{setSpeed(+b.dataset.speed);remember('isyarat.speed',b.dataset.speed)}})
+setSpeed(+(speeds.find(b=>b.dataset.speed===remember('isyarat.speed'))??{dataset:{speed:1}}).dataset.speed)
+setLoop(remember('isyarat.loop')==='yes')
+$('#more').onclick=()=>{const on=$('.controls').classList.toggle('open');$('#more').setAttribute('aria-expanded',on)}
 all('[data-view]').forEach(b=>{b.onclick=()=>stage?.view(b.dataset.view)})
 $('#use').onclick=()=>{stage?.view(clip.suggested_views[0].view);$('#views [aria-pressed=true]').focus()}
 $('#in').onclick=()=>stage?.zoom(1/1.2);$('#out').onclick=()=>stage?.zoom(1.2)
@@ -145,6 +162,7 @@ document.body.classList.toggle('embed',embed)
 if(embed)window.playerPage={
   language(l){lang=l==='en'?'en':'ms';translate()},
   choose(id){location.replace(location.href.split('#')[0]+'#'+id)},   // full address: '#id' would mean the calling page
+  prepare(id){const c=manifest?.clips.find(c=>c.id===id);if(c)clipData(c).catch(()=>{})},   // the next clip of a lesson, and only that one
   show({time,view:v,hands}){
     if(!stage?.state.clip)return
     stage.pause();showPlaying();stage.seek(time)
@@ -154,15 +172,21 @@ if(embed)window.playerPage={
 problem='loading';translate();showView('front')
 try{
   performance.mark('start')
-  const loading=import('./engine.mjs')                    // the page is readable before the 3D code arrives
-  engine=await loading
-  manifest=await engine.getJson(base+'manifest.json')
-  if(!dev)manifest.clips=manifest.clips.filter(c=>c.kind==='sign')
+  // The 3D code, the avatar and the first clip arrive side by side. The page is readable before that.
+  let avatar
+  const list=get(base+'manifest.json').then(m=>{
+    if(!dev)m.clips=m.clips.filter(c=>c.kind==='sign')
+    avatar=get(base+m.avatar.file,'arrayBuffer');avatar.catch(()=>{})
+    const first=m.clips.find(c=>c.id===location.hash.slice(1))??m.clips[0]
+    if(first)clipData(first).catch(()=>{})
+    return m})
+  ;[engine,manifest]=await Promise.all([import('./engine.mjs'),list])
   translate()
   try{stage=engine.createStage($('canvas'),{onTime:showTime,onEnd:ended,onView:showView})}
   catch(e){problem='noWebgl';showMessage();throw Object.assign(e,{shown:true})}
   new ResizeObserver(placeInset).observe($('.stage'))
-  await stage.loadAvatar(base+manifest.avatar.file)
+  stage.set('speed',speed)
+  await stage.loadAvatar(await avatar)
   await select(location.hash.slice(1))
   performance.measure('ready','start')
   if(dev||embed)window.player=stage                              // for diagnostics and tests

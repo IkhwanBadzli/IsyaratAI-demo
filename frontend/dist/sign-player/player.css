@@ -21,6 +21,8 @@ h2{font-size:1.4rem}h3{font-size:1rem;margin-top:22px}
 .clips{display:flex;gap:8px;flex-wrap:wrap}
 .clips button,.toggle{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;min-height:44px}
 .clips [aria-pressed=true],.toggle[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
+#loop{display:flex;align-items:center;gap:7px}
+#more{display:none}#more svg{stroke-width:3.4}#more[aria-expanded=true]{background:#def5ed;border-color:var(--green);color:var(--green)}
 .player{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-self:start}
 .stage{position:relative;height:min(62vh,600px);min-height:320px;background:var(--stage)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -45,7 +47,7 @@ output{font-variant-numeric:tabular-nums;font-size:.88rem;color:var(--muted);min
 .set{display:flex;gap:6px}
 .main{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;border-radius:10px;padding:0 18px;min-height:46px;min-width:104px}
 .icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:#fff}
-.icon[aria-pressed=true]{color:var(--green)}#loop[aria-pressed=true]{background:#def5ed;border-color:var(--green)}
+.icon[aria-pressed=true]{color:var(--green)}
 button:hover{filter:brightness(.96)}
 aside{min-width:0}
 .status{font-weight:650;color:#7a3b00;margin-top:4px}.status[data-status=approved]{color:var(--green)}
@@ -79,4 +81,22 @@ pre{font-size:.76rem;white-space:pre-wrap;overflow-wrap:anywhere}
   .choice{flex:1 1 100%}.choice button{flex:1;padding-inline:6px;min-height:42px}
 }
 @media(max-height:500px) and (orientation:landscape){.stage{height:78vh;min-height:220px}.fill .controls,.player:fullscreen .controls{padding-block:6px;flex-wrap:nowrap;overflow-x:auto}.choice{flex:none}}
+/* In a lesson on a phone the avatar comes first: play, repeat, speed and full screen stay, the rest opens with one button. */
+@media(max-width:600px){
+  .embed .timeline{padding-top:4px}
+  .embed .controls{padding:6px 8px 10px;gap:8px;justify-content:space-between}
+  .embed #more{display:grid}
+  .embed .controls:not(.open) .extra{display:none}
+  .embed #speeds{order:1}.embed .extra{order:2}
+  .embed .main{min-width:0;padding:0 18px}.embed #loop{padding-inline:9px}
+  .embed #play span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:318px){.embed #loop span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-height:500px) and (orientation:landscape){
+  .embed .player{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 250px}
+  .embed .stage{grid-row:1/-1;height:100%;min-height:0}
+  .embed .controls{overflow:auto;flex-wrap:wrap;align-content:start;padding:8px 12px}
+  .embed .choice{flex:1 1 100%}.embed .choice button{flex:1;padding-inline:4px;min-width:0}
+  .embed .main{min-width:0;padding:0 16px}.embed #play span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s}}
