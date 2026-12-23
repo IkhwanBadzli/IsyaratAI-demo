@@ -1,9 +1,10 @@
 // Page logic for the learning player. Everything about a sign comes from manifest.json; add ?dev=1 for diagnostics.
 // ?embed=1&lang=ms shows only the player, for a frame in another page of the same origin, which can call window.playerPage.
+// The frame tells that page when a sign was played to its end. &quiz=1 hides every text that would name or describe the sign.
 import {TEXT} from './text.mjs'
 
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
-const params=new URLSearchParams(location.search),dev=params.has('dev'),embed=params.has('embed'),base='learn/'
+const params=new URLSearchParams(location.search),dev=params.has('dev'),embed=params.has('embed'),quiz=params.has('quiz'),base='learn/'
 const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}}
 let lang=(params.get('lang')??remember('isyarat.language'))==='en'?'en':'ms',manifest=null,clip=null,stage=null,engine=null,ticket=0,problem=null,view='front',shown={}
 const cache=new Map(),t=k=>TEXT[lang][k],label=c=>lang==='ms'?c.label_ms:c.label_en,cap=s=>s[0].toUpperCase()+s.slice(1)
@@ -17,7 +18,7 @@ function showTime(time){
   $('#time').value=time;$('#time').style.setProperty('--done',`${clip?time/clip.duration*100:0}%`)
   $('#clock').textContent=`${time.toFixed(1)} / ${(clip?.duration??0).toFixed(1)} s`
   $('#time').setAttribute('aria-valuetext',$('#clock').textContent)
-  const phase=clip&&towards(time),text=phase?cap(phase[lang]):''
+  const phase=clip&&towards(time),text=phase&&!quiz?cap(phase[lang]):''
   if(phase!==shown.phase||text!==shown.text||!time){       // the rest of the page changes only when the step changes
     shown={phase,text};$('#phase').textContent=text
     all('#steps li').forEach((li,i)=>li.classList.toggle('now',clip.phases[i]===phase))
@@ -56,7 +57,7 @@ function translate(){
   $('#name').textContent=cap(label(clip));$('#status').textContent=t('status')[clip.review_status]
   $('#status').dataset.status=clip.review_status
   $('#badge').textContent=t('badge')[clip.review_status]??'';$('#badge').hidden=!$('#badge').textContent
-  $('canvas').setAttribute('aria-label',`${t('avatar')(label(clip))}. ${t('status')[clip.review_status]}`)
+  $('canvas').setAttribute('aria-label',quiz?t('unnamed'):`${t('avatar')(label(clip))}. ${t('status')[clip.review_status]}`)
   $('#reference').hidden=!clip.reference;$('#reference').textContent=t('reference')
   if(clip.reference)$('#reference').href=clip.reference
   $('#steps').replaceChildren(...clip.phases.map(p=>{
@@ -95,6 +96,8 @@ async function toggleFull(){
   else try{await box.requestFullscreen()}catch{box.classList.add('fill')}   // iPhone Safari has no element full screen: fill the page
   document.body.classList.toggle('locked',box.classList.contains('fill'));showFull()
 }
+// Playing through at any speed counts; dragging the timeline to the end does not, because the engine is then paused.
+function ended(){showPlaying();if(embed&&parent!==window&&clip)parent.postMessage({type:'sign-played',id:clip.id},location.origin)}
 function toggle(name){
   const on=!stage.state[name];stage.set(name,on);$('#'+name).setAttribute('aria-pressed',on)
   if(name==='hands')placeInset()
@@ -144,7 +147,7 @@ try{
   manifest=await engine.getJson(base+'manifest.json')
   if(!dev)manifest.clips=manifest.clips.filter(c=>c.kind==='sign')
   translate()
-  try{stage=engine.createStage($('canvas'),{onTime:showTime,onEnd:showPlaying,onView:showView})}
+  try{stage=engine.createStage($('canvas'),{onTime:showTime,onEnd:ended,onView:showView})}
   catch(e){problem='noWebgl';showMessage();throw Object.assign(e,{shown:true})}
   new ResizeObserver(placeInset).observe($('.stage'))
   await stage.loadAvatar(base+manifest.avatar.file)

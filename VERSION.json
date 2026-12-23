@@ -1,0 +1,28 @@
+{
+  "source_commit": "7c6c2afc83f4a0eca69220fb2f8300aad5b191cd",
+  "static_model": "isyaratai_lm_v0.1",
+  "dynamic_model": "isyaratai_temporal_v0.2",
+  "verified_animations": [
+    "air",
+    "baca",
+    "demam",
+    "dengar",
+    "makan",
+    "salah",
+    "saya",
+    "senyap",
+    "tidur",
+    "waktu"
+  ],
+  "draft_animations": [
+    "ambil",
+    "berjalan",
+    "berlari",
+    "hujan",
+    "minum",
+    "rumah",
+    "sekolah",
+    "terima_kasih",
+    "tolong"
+  ]
+}
