@@ -91,7 +91,7 @@ async def recognize(request: Request, top_k: int = Query(3, ge=1, le=5)):
         return data
     try:
         body = json.loads(data)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, RecursionError):             # UnicodeDecodeError is a ValueError
         return _error(422, "BAD_JSON", "body is not valid JSON")
     finally:
         del data
@@ -113,7 +113,7 @@ async def read_json(request: Request, limit: int):
         return data
     try:
         return json.loads(data)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, RecursionError):             # UnicodeDecodeError is a ValueError
         return _error(422, "BAD_JSON", "body is not valid JSON")
     finally:
         del data

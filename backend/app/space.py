@@ -4,7 +4,8 @@ Serves the same FastAPI app (static + dynamic routes, unchanged contracts) and t
 origin. Differences from local mode, all deliberate:
   * binds 0.0.0.0:7860 only inside a Space (SPACE_ID), on Render (RENDER) or with --allow-public;
   * no access log (client IPs are not written to logs); nothing uploaded is stored, as locally;
-  * at most MAX_INFLIGHT recognition/landmark requests at once; the rest get 429 BUSY.
+  * at most MAX_INFLIGHT recognition/landmark requests at once; the rest get 429 BUSY;
+  * security headers, and cache rules: files with a content hash in their name are kept, the rest are checked again.
 
 Run locally for a check:  .\\.venv\\Scripts\\python.exe -m backend.app.space --host 127.0.0.1
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import mimetypes
 import os
+import re
 from pathlib import Path
 
 from fastapi.responses import JSONResponse
@@ -44,15 +46,59 @@ class InflightLimit:
             self.active -= 1
 
 
+HASHED = re.compile(r"^/(assets/.+-[\w-]{8}|sign-player/learn/.+\.[0-9a-f]{10})\.\w+$")
+SECURITY = [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"no-referrer"),
+            # The page itself holds the full policy. A worker follows only this header, so connect-src is needed here too.
+            (b"content-security-policy", b"connect-src 'self'; frame-ancestors 'self'"),
+            (b"permissions-policy", b"camera=(self), microphone=(), geolocation=()")]
+
+
+class Web(StaticFiles):
+    """The web files. A .glb file that the build also packed as .glb.gz is sent packed to a browser that accepts it."""
+
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        packed = f"{full_path}.gz"
+        if not str(full_path).endswith(".glb") or not os.path.isfile(packed):
+            return super().file_response(full_path, stat_result, scope, status_code)
+        names = dict(scope["headers"])
+        # A range counts bytes of the plain file, so such a request gets the plain file.
+        if b"gzip" in names.get(b"accept-encoding", b"") and b"range" not in names:
+            response = super().file_response(packed, os.stat(packed), scope, status_code)
+            response.headers["content-type"] = "model/gltf-binary"
+            response.headers["content-encoding"] = "gzip"
+        else:
+            response = super().file_response(full_path, stat_result, scope, status_code)
+        response.headers["vary"] = "accept-encoding"
+        return response
+
+
+class Headers:
+    """ASGI middleware: security headers on every response, and a cache rule for the web files."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        async def add(message):
+            if message["type"] == "http.response.start":
+                extra = list(SECURITY)
+                if not scope["path"].startswith("/api/"):
+                    fixed = message["status"] in (200, 206, 304) and HASHED.match(scope["path"])
+                    extra.append((b"cache-control", b"public, max-age=31536000, immutable" if fixed else b"no-cache"))
+                message = {**message, "headers": [*message.get("headers", []), *extra]}
+            await send(message)
+        await self.app(scope, receive, add if scope["type"] == "http" else send)
+
+
 def build():
     # Explicit types: some hosts (e.g. a Windows registry) map .js to text/plain, which breaks module scripts.
-    for ext, kind in ((".js", "text/javascript"), (".css", "text/css"), (".woff2", "font/woff2"), (".svg", "image/svg+xml")):
+    for ext, kind in ((".js", "text/javascript"), (".css", "text/css"), (".woff2", "font/woff2"), (".svg", "image/svg+xml"), (".mjs", "text/javascript"), (".glb", "model/gltf-binary")):
         mimetypes.add_type(kind, ext)
     app = create_app()
     if not (WEB / "index.html").is_file():
         raise SystemExit("frontend build missing: build with VITE_API_BASE=/api/v1 VITE_HOSTED=public")
-    app.mount("/", StaticFiles(directory=WEB, html=True), name="web")   # after the API routes
-    return InflightLimit(app, MAX_INFLIGHT)
+    app.mount("/", Web(directory=WEB, html=True), name="web")   # after the API routes
+    return Headers(InflightLimit(app, MAX_INFLIGHT))
 
 
 def main() -> None:

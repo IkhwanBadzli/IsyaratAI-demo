@@ -2,7 +2,7 @@
 export const TEXT={
   ms:{title:'Lihat isyarat 3D',intro:'Pratonton tempatan dengan avatar Aru. Isyarat bertanda draf belum disahkan, jadi jangan jadikannya bahan pembelajaran BIM.',
     language:'Bahasa',choose:'Pilih isyarat',player:'Pemain isyarat',timeline:'Garis masa',speed:'Kelajuan',camera:'Sudut kamera',
-    play:'Main',pause:'Jeda',replay:'Main semula',front:'Depan',quarter:'Tiga suku',side:'Sisi',zoomIn:'Besarkan',zoomOut:'Kecilkan',
+    play:'Main',pause:'Jeda',replay:'Main semula',loop:'Ulang berterusan',back:'Langkah sebelumnya',ahead:'Langkah seterusnya',front:'Depan',quarter:'Tiga suku',side:'Sisi',zoomIn:'Besarkan',zoomOut:'Kecilkan',
     hands:'Dekatkan tangan',skeleton:'Rangka',full:'Skrin penuh',exitFull:'Keluar skrin penuh',steps:'Langkah gerakan',
     help:'Seret untuk memutar avatar. Tatal atau cubit untuk zum. Papan kekunci: ruang untuk main atau jeda; pada avatar, anak panah untuk memutar.',
     reference:'Buka rujukan di BIM Sign Bank (tab baharu)',suggest:v=>`Tukar ke sudut ${v.toLowerCase()}`,loading:'Memuatkan avatar…',
@@ -12,7 +12,7 @@ export const TEXT={
     badge:{unreviewed:'DRAF',changes_requested:'DRAF',rejected:'DITOLAK',technical:'DEMO TEKNIKAL'}},
   en:{title:'View signs in 3D',intro:'Local preview with the Aru avatar. Signs marked as drafts are not verified, so do not use them to learn BIM.',
     language:'Language',choose:'Choose a sign',player:'Sign player',timeline:'Timeline',speed:'Speed',camera:'Camera angle',
-    play:'Play',pause:'Pause',replay:'Replay',front:'Front',quarter:'Three-quarter',side:'Side',zoomIn:'Zoom in',zoomOut:'Zoom out',
+    play:'Play',pause:'Pause',replay:'Replay',loop:'Repeat continuously',back:'Previous step',ahead:'Next step',front:'Front',quarter:'Three-quarter',side:'Side',zoomIn:'Zoom in',zoomOut:'Zoom out',
     hands:'Hand close-up',skeleton:'Skeleton',full:'Full screen',exitFull:'Exit full screen',steps:'Movement steps',
     help:'Drag to turn the avatar. Scroll or pinch to zoom. Keyboard: space to play or pause; on the avatar, arrow keys to turn it.',
     reference:'Open the reference in BIM Sign Bank (new tab)',suggest:v=>`Switch to the ${v.toLowerCase()} view`,loading:'Loading avatar…',

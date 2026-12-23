@@ -6,7 +6,7 @@ import {TEXT} from './text.mjs'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const params=new URLSearchParams(location.search),dev=params.has('dev'),embed=params.has('embed'),quiz=params.has('quiz'),base='learn/'
 const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}}
-let lang=(params.get('lang')??remember('isyarat.language'))==='en'?'en':'ms',manifest=null,clip=null,stage=null,engine=null,ticket=0,problem=null,view='front',shown={}
+let lang=(params.get('lang')??remember('isyarat.language'))==='en'?'en':'ms',manifest=null,clip=null,stage=null,engine=null,ticket=0,problem=null,view='front',shown={},loop=false
 const cache=new Map(),t=k=>TEXT[lang][k],label=c=>lang==='ms'?c.label_ms:c.label_en,cap=s=>s[0].toUpperCase()+s.slice(1)
 const PLAY='M8 5v14l11-7z',PAUSE='M7 5h4v14H7zM14 5h4v14h-4z'
 
@@ -97,7 +97,17 @@ async function toggleFull(){
   document.body.classList.toggle('locked',box.classList.contains('fill'));showFull()
 }
 // Playing through at any speed counts; dragging the timeline to the end does not, because the engine is then paused.
-function ended(){showPlaying();if(embed&&parent!==window&&clip)parent.postMessage({type:'sign-played',id:clip.id},location.origin)}
+function ended(){
+  showPlaying();if(embed&&parent!==window&&clip)parent.postMessage({type:'sign-played',id:clip.id},location.origin)
+  const over=clip;if(loop)setTimeout(()=>{if(loop&&clip===over&&!stage.state.playing&&stage.state.time>=clip.duration){stage.play();showPlaying()}},400)
+}
+// One step at a time, without playing. Steps are the moments that the timeline marks.
+function step(by){
+  if(!stage?.state.clip)return
+  stage.pause();showPlaying()
+  const now=stage.state.time,to=by>0?clip.phases.find(p=>p.t>now+.02):clip.phases.findLast(p=>p.t<now-.02)
+  stage.seek(to?.t??(by>0?clip.duration:0))
+}
 function toggle(name){
   const on=!stage.state[name];stage.set(name,on);$('#'+name).setAttribute('aria-pressed',on)
   if(name==='hands')placeInset()
@@ -110,6 +120,8 @@ function playPause(){if(stage?.state.clip){stage.state.playing?stage.pause():sta
 
 $('#play').onclick=playPause
 $('#replay').onclick=()=>{if(stage?.state.clip){stage.pause();stage.seek(0);stage.play();showPlaying()}}
+$('#loop').onclick=()=>{loop=!loop;$('#loop').setAttribute('aria-pressed',loop);if(loop&&stage?.state.clip&&stage.state.time>=clip.duration){stage.play();showPlaying()}}
+$('#back').onclick=()=>step(-1);$('#ahead').onclick=()=>step(1)
 $('#time').oninput=e=>{stage?.pause();showPlaying();stage?.seek(+e.target.value)}
 all('[data-speed]').forEach(b=>{b.onclick=()=>{const v=+b.dataset.speed;stage?.set('speed',v);all('[data-speed]').forEach(o=>o.setAttribute('aria-pressed',o===b))};b.setAttribute('aria-pressed',b.dataset.speed==='1')})
 all('[data-view]').forEach(b=>{b.onclick=()=>stage?.view(b.dataset.view)})

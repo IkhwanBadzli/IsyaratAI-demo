@@ -45,7 +45,7 @@ output{font-variant-numeric:tabular-nums;font-size:.88rem;color:var(--muted);min
 .set{display:flex;gap:6px}
 .main{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;border-radius:10px;padding:0 18px;min-height:46px;min-width:104px}
 .icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:#fff}
-.icon[aria-pressed=true]{color:var(--green)}
+.icon[aria-pressed=true]{color:var(--green)}#loop[aria-pressed=true]{background:#def5ed;border-color:var(--green)}
 button:hover{filter:brightness(.96)}
 aside{min-width:0}
 .status{font-weight:650;color:#7a3b00;margin-top:4px}.status[data-status=approved]{color:var(--green)}
