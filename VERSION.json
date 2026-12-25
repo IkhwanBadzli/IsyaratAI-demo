@@ -1,5 +1,5 @@
 {
-  "source_commit": "0a4b1cbaf09c3d084d0163d99f3e72c2bd4af1a1",
+  "source_commit": "865667f03850937159c8d30901f56586801f33d0",
   "static_model": "isyaratai_lm_v0.1",
   "dynamic_model": "isyaratai_temporal_v0.2",
   "verified_animations": [
